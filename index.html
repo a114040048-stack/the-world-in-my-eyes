@@ -363,13 +363,11 @@
               </div>
             </div>
 
-            <form class="postcard-form" id="postcard-form" action="https://formsubmit.co/b0965316813@gmail.com" method="POST" target="_blank" novalidate>
-              <!-- 防垃圾信蜜罐欄位（對人類隱藏） -->
-              <input type="text" name="_honey" id="sender-honey" tabindex="-1" autocomplete="off" style="display:none" hidden aria-hidden="true">
-              <input type="hidden" name="_subject" value="來自《THE WORLD IN MY EYES》的新明信片">
-              <input type="hidden" name="_replyto" id="sender-replyto">
-              <input type="hidden" name="_template" value="table">
-              <input type="hidden" name="_captcha" value="false">
+            <form class="postcard-form" id="postcard-form" action="https://api.web3forms.com/submit" method="POST" target="_blank" novalidate>
+              <input type="hidden" name="access_key" value="819a3bc4-1667-4a7f-9702-5b194232ed84">
+              <input type="hidden" name="subject" value="來自《THE WORLD IN MY EYES》的新明信片">
+              <input type="hidden" name="from_name" value="THE WORLD IN MY EYES">
+              <input type="checkbox" name="botcheck" tabindex="-1" style="display:none">
               <div class="postcard-fields">
                 <div class="postcard-col-left">
                   <div class="form-group">
@@ -430,7 +428,7 @@
               <p class="receipt-kicker">POSTCARD SENT</p>
               <h4 class="receipt-title">明信片已成功寄出，謝謝你的留言！</h4>
               <p class="receipt-text" id="receipt-text"></p>
-              <p class="receipt-note">已透過 FormSubmit 轉寄至創作者信箱，收到後會盡快回覆。</p>
+              <p class="receipt-note">已透過 Web3Forms 轉寄至創作者信箱，收到後會盡快回覆。</p>
               <button type="button" class="btn-ghost" id="postcard-reset">再寫一張</button>
             </div>
           </div>
@@ -451,7 +449,7 @@
           <p class="footer-label">CREDITS &amp; SOURCES</p>
           <p class="footer-meta">圖片來源：創作者自行拍攝（2025–2026 實景紀錄）</p>
           <p class="footer-meta">字體來源：Google Fonts（Cormorant Garamond、Inter、Noto Sans TC）</p>
-          <p class="footer-meta">表單轉寄：FormSubmit</p>
+          <p class="footer-meta">表單轉寄：Web3Forms</p>
         </div>
 
         <div class="footer-col">

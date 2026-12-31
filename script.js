@@ -1613,8 +1613,7 @@
     const postcardSubmit = document.getElementById('postcard-submit');
     const postcardStatus = document.getElementById('postcard-status');
     const postcardFallback = document.getElementById('postcard-fallback');
-    const senderReplyTo = document.getElementById('sender-replyto');
-    const FORMSUBMIT_ENDPOINT = 'https://formsubmit.co/ajax/b0965316813@gmail.com';
+    const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
 
     const showPostcardStatus = (msg) => {
       if (!postcardStatus) return;
@@ -1641,8 +1640,7 @@
       }
 
       try {
-        if (senderReplyTo) senderReplyTo.value = result.emailVal;
-        const res = await fetch(FORMSUBMIT_ENDPOINT, {
+        const res = await fetch(WEB3FORMS_ENDPOINT, {
           method: 'POST',
           headers: { Accept: 'application/json' },
           body: new FormData(postcardForm),
@@ -1656,21 +1654,17 @@
           data = null;
         }
 
-        const responseReason = String(data?.message || data?.error || raw || `HTTP ${res.status}`).trim();
-        const needsActivation = /activate|activation|confirm|verify/i.test(responseReason);
-        const isSuccess = res.ok && data !== null && data.success !== false && data.success !== 'false' && !needsActivation;
-
-        if (isSuccess) {
+        if (res.ok && data?.success === true) {
           receiptText.textContent = `寄件人：${result.nameVal}（${result.emailVal}）\n\n「${result.msgVal}」`;
           postcardForm.reset();
           postcardForm.hidden = true;
           postcardReceipt.hidden = false;
-        } else if (needsActivation) {
-          showPostcardStatus(
-            '已觸發首次啟用流程！請至 b0965316813@gmail.com（含垃圾郵件夾）點擊 FormSubmit 的 Activate Form 確認信後再試一次。'
-          );
+          if (postcardFallback) postcardFallback.hidden = true;
         } else {
-          showPostcardStatus(`明信片尚未寄出（HTTP ${res.status}）：${responseReason}`);
+          const responseReason = typeof data?.message === 'string' && data.message.trim()
+            ? data.message.trim()
+            : `HTTP ${res.status}`;
+          showPostcardStatus(`明信片尚未寄出：${responseReason}`);
         }
       } catch (error) {
         const reason = error instanceof Error ? error.message : String(error);
@@ -1685,7 +1679,6 @@
     });
 
     postcardFallback?.addEventListener('click', () => {
-      if (senderReplyTo) senderReplyTo.value = document.getElementById('sender-email').value.trim();
       HTMLFormElement.prototype.submit.call(postcardForm);
     });
 
