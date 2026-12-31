@@ -1,7 +1,7 @@
 /* ==========================================================================
    THE WORLD IN MY EYES — Pure Vanilla JavaScript
    Iteration 1: All 49 JPG series works (incl. night-09.jpg & night-15.jpg),
-                Contact Sheet toggle, Safelight Mode, Pocket Film Roll,
+                Index Grid toggle, Ambient Mode, Selection Tray,
                 Manual Focus, Scroll Progress, Develop Reveal, VF Cursor
    ========================================================================== */
 
@@ -16,12 +16,12 @@
   };
 
   const STORAGE_KEYS = {
-    safelight: 'twime_safelight_mode',
+    ambient: 'twime_ambient_mode',
     pocket: 'twime_pocket_film_roll',
     trail: 'twime_trail_enabled',
   };
 
-  /* 10 real works featured on the infinite 35mm filmstrip marquee */
+  /* 10 real works featured on the infinite  gallery-reel marquee */
   const MARQUEE_IDS = [
     'night-03', 'night-12', 'people-04', 'space-15', 'space-01',
     'night-09', 'night-05', 'space-16', 'people-01', 'night-15',
@@ -169,7 +169,7 @@
   /* Lookup & State */
   const workById = new Map(WORKS.map((w) => [w.id, w]));
   let currentFilter = 'all';
-  let currentView = 'gallery'; // 'gallery' | 'contact'
+  let currentView = 'wall'; // 'wall' | 'index'
   let savedIds = loadPocketIds();
   let lightboxItems = WORKS.slice();
   let lightboxIndex = 0;
@@ -200,13 +200,13 @@
   /* DOM References */
   const header = document.getElementById('site-header');
   const scrollProgress = document.getElementById('scroll-progress');
-  const safelightToggle = document.getElementById('safelight-toggle');
+  const ambientToggle = document.getElementById('ambient-toggle');
   const trailToggle = document.getElementById('trail-toggle');
   const trailCanvas = document.getElementById('trail-canvas');
   const shutterPreloader = document.getElementById('shutter-preloader');
   const shutterCount = document.getElementById('shutter-count');
-  const filmstripViewport = document.getElementById('filmstrip-viewport');
-  const filmstripTrack = document.getElementById('filmstrip-track');
+  const galleryReelViewport = document.getElementById('gallery-reel-viewport');
+  const galleryReelTrack = document.getElementById('gallery-reel-track');
   const heroSection = document.getElementById('hero');
   const heroMedia = document.getElementById('hero-media');
   const heroContent = document.getElementById('hero-content');
@@ -226,7 +226,7 @@
   const focusReadout = document.getElementById('focus-readout');
   const focusAfBtn = document.getElementById('focus-af-btn');
 
-  // Pocket film roll
+  // Selection tray
   const pocketTray = document.getElementById('pocket-tray');
   const pocketCount = document.getElementById('pocket-count');
   const pocketThumbs = document.getElementById('pocket-thumbs');
@@ -286,7 +286,7 @@
   function syncCounts() {
     const counts = getCounts();
     if (heroPlateCount) {
-      heroPlateCount.textContent = `PLATE 01 — ${pad2(counts.all)}`;
+      heroPlateCount.textContent = `IMAGE 01 — ${pad2(counts.all)}`;
     }
     document.querySelectorAll('[data-filter-count]').forEach((el) => {
       const key = el.getAttribute('data-filter-count');
@@ -299,38 +299,29 @@
   }
 
   /* ========================================================================
-     Safelight Mode
+     Ambient Mode
      ======================================================================== */
-  function setSafelight(enabled) {
-    document.documentElement.classList.toggle('safelight-mode', enabled);
-    if (safelightToggle) {
-      safelightToggle.setAttribute('aria-pressed', String(enabled));
-      safelightToggle.setAttribute(
-        'aria-label',
-        enabled ? '關閉暗房安全燈，切回霧面暗房白光' : '切換暗房微紅安全燈模式'
-      );
+  let ambientStage = 0;
+  function setAmbient(stage) {
+    ambientStage = ((stage % 3) + 3) % 3;
+    const root = document.documentElement;
+    root.classList.toggle('ambient-warm', ambientStage === 1);
+    root.classList.toggle('ambient-red', ambientStage === 2);
+    const labels = ['AMBIENT · 5600K', 'AMBIENT · 3200K', 'AMBIENT · RED'];
+    if (ambientToggle) {
+      ambientToggle.setAttribute('aria-pressed', String(ambientStage !== 0));
+      ambientToggle.setAttribute('aria-label', `觀展環境：${labels[ambientStage]}，點擊切換`);
+      const label = ambientToggle.querySelector('.ambient-label');
+      if (label) label.textContent = labels[ambientStage];
     }
-    try {
-      localStorage.setItem(STORAGE_KEYS.safelight, enabled ? '1' : '0');
-    } catch {
-      // Ignore storage errors
-    }
+    try { localStorage.setItem(STORAGE_KEYS.ambient, String(ambientStage)); } catch {}
   }
 
-  function initSafelight() {
-    let saved = false;
-    try {
-      saved = localStorage.getItem(STORAGE_KEYS.safelight) === '1';
-    } catch {
-      saved = false;
-    }
-    setSafelight(saved);
-    if (safelightToggle) {
-      safelightToggle.addEventListener('click', () => {
-        const next = !document.documentElement.classList.contains('safelight-mode');
-        setSafelight(next);
-      });
-    }
+  function initAmbient() {
+    let saved = 0;
+    try { saved = Number(localStorage.getItem(STORAGE_KEYS.ambient)) || 0; } catch {}
+    setAmbient(saved);
+    if (ambientToggle) ambientToggle.addEventListener('click', () => setAmbient(ambientStage + 1));
   }
 
   /* ========================================================================
@@ -414,7 +405,7 @@
   }
 
   /* ========================================================================
-     Pocket Film Roll (localStorage curated mini exhibition)
+     Selection Tray (localStorage curated mini exhibition)
      ======================================================================== */
   function togglePocketWork(id) {
     const idx = savedIds.indexOf(id);
@@ -439,8 +430,8 @@
       const isSaved = set.has(id);
       btn.classList.toggle('is-collected', isSaved);
       btn.setAttribute('aria-pressed', String(isSaved));
-      btn.setAttribute('aria-label', isSaved ? `移除收藏 ${id}` : `收藏 ${id} 至我的口袋底片`);
-      btn.title = isSaved ? '已收入口袋底片（點擊移除）' : '收入我的口袋底片';
+      btn.setAttribute('aria-label', isSaved ? `移除收藏 ${id}` : `收藏 ${id} 至我的選片夾`);
+      btn.title = isSaved ? '已收入選片夾（點擊移除）' : '收入我的選片夾';
       btn.textContent = isSaved ? '✓' : '+';
     });
   }
@@ -476,7 +467,7 @@
     if (!items.length) {
       pocketModalBody.innerHTML = `
         <div class="pocket-empty">
-          目前口袋底片匣還是空的。<br>回到「攝影展間」點擊任一張照片右上角的 <strong>+</strong>，就能編排專屬你的城市小展。
+          目前口袋選片夾還是空的。<br>回到「攝影展間」點擊任一張照片右上角的 <strong>+</strong>，就能編排專屬你的城市小展。
         </div>
       `;
       return;
@@ -495,7 +486,7 @@
       viewBtn.dataset.cursor = 'VIEW';
       viewBtn.innerHTML = `<img src="${w.file}" alt="${w.title}" loading="lazy" decoding="async">`;
       viewBtn.addEventListener('click', () => {
-        openLightbox(items, idx, 'POCKET FILM ROLL · 專屬你的城市小展');
+        openLightbox(items, idx, 'SELECTION · 專屬你的城市小展');
       });
 
       const info = document.createElement('div');
@@ -511,7 +502,7 @@
       removeBtn.type = 'button';
       removeBtn.className = 'pocket-remove-btn';
       removeBtn.textContent = '移除';
-      removeBtn.setAttribute('aria-label', `從口袋底片移除 ${w.code} ${w.title}`);
+      removeBtn.setAttribute('aria-label', `從選片夾移除 ${w.code} ${w.title}`);
       removeBtn.addEventListener('click', () => togglePocketWork(w.id));
 
       info.appendChild(removeBtn);
@@ -550,11 +541,11 @@
   }
 
   /* ========================================================================
-     Render Gallery (Gallery Wall & 35mm Contact Sheet)
+     Render Gallery (Gallery Wall &  Index Grid)
      ======================================================================== */
   function setViewMode(mode) {
     currentView = mode;
-    galleryGrid.classList.toggle('is-contact-sheet', mode === 'contact');
+    galleryGrid.classList.toggle('is-index-grid', mode === 'index');
     viewBtns.forEach((btn) => {
       const isMatch = btn.getAttribute('data-view') === mode;
       btn.classList.toggle('is-active', isMatch);
@@ -579,13 +570,13 @@
       figure.className = `gallery-card develop-media${work.contain ? ' is-contain-plate' : ''}`;
       figure.dataset.category = work.category;
 
-      // Top 35mm sprocket edge (visible only in Contact Sheet mode)
+      // Top  index metadata (visible only in Index Grid mode)
       const topEdge = document.createElement('div');
-      topEdge.className = 'film-strip-edge';
+      topEdge.className = 'gallery-index-edge-edge';
       topEdge.setAttribute('aria-hidden', 'true');
       topEdge.innerHTML = `
-        <span class="film-edge-text">TWIME 400</span>
-        <span class="film-edge-text">${work.code}</span>
+        <span class="plate-code">TWIME · DIGITAL</span>
+        <span class="plate-code">${work.code}</span>
       `;
 
       // Collect circle button (+ / ✓)
@@ -595,8 +586,8 @@
       collectBtn.dataset.collectId = work.id;
       collectBtn.dataset.cursor = 'MARK';
       collectBtn.setAttribute('aria-pressed', String(isSaved));
-      collectBtn.setAttribute('aria-label', isSaved ? `移除收藏 ${work.id}` : `收藏 ${work.id} 至我的口袋底片`);
-      collectBtn.title = isSaved ? '已收入口袋底片（點擊移除）' : '收入我的口袋底片';
+      collectBtn.setAttribute('aria-label', isSaved ? `移除收藏 ${work.id}` : `收藏 ${work.id} 至我的選片夾`);
+      collectBtn.title = isSaved ? '已收入選片夾（點擊移除）' : '收入我的選片夾';
       collectBtn.textContent = isSaved ? '✓' : '+';
       collectBtn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -630,19 +621,19 @@
       caption.className = 'plate-caption';
       const descHtml = work.caption ? `<span class="plate-desc">${work.caption}</span>` : '';
       caption.innerHTML = `
-        <span class="plate-code">${currentView === 'contact' ? frameNum : work.code}</span>
+        <span class="plate-code">${currentView === 'index' ? frameNum : work.code}</span>
         <span class="plate-title">${work.title}</span>
         <span class="plate-cat">${CATEGORY_LABELS[work.category]}</span>
         ${descHtml}
       `;
 
-      // Bottom 35mm sprocket edge with 01A / 02A frame number
+      // Bottom  index metadata with 01A / 02A frame number
       const bottomEdge = document.createElement('div');
-      bottomEdge.className = 'film-strip-edge';
+      bottomEdge.className = 'gallery-index-edge-edge';
       bottomEdge.setAttribute('aria-hidden', 'true');
       bottomEdge.innerHTML = `
-        <span class="film-edge-text">${frameNum}</span>
-        <span class="film-edge-text">▶ ${frameNum}</span>
+        <span class="plate-code">${frameNum}</span>
+        <span class="plate-code">▶ ${frameNum}</span>
       `;
 
       btn.appendChild(frame);
@@ -676,14 +667,14 @@
     });
   }
 
-  /* Update caption codes when switching Gallery Wall <-> Contact Sheet without destroying scroll */
-  function syncContactFrameCodes() {
+  /* Update caption codes when switching Gallery Wall <-> Index Grid without destroying scroll */
+  function syncIndexCodes() {
     const cards = Array.from(galleryGrid.querySelectorAll('.gallery-card'));
     const filtered = currentFilter === 'all' ? WORKS : WORKS.filter((w) => w.category === currentFilter);
     cards.forEach((card, idx) => {
       const codeEl = card.querySelector('.plate-code');
       if (!codeEl || !filtered[idx]) return;
-      codeEl.textContent = currentView === 'contact' ? `${pad2(idx + 1)}A` : filtered[idx].code;
+      codeEl.textContent = currentView === 'index' ? `${pad2(idx + 1)}A` : filtered[idx].code;
     });
   }
 
@@ -1019,9 +1010,9 @@
     }, 1800);
   }
 
-  /* Draggable Infinite 35mm Filmstrip Marquee (single rAF + inertia + wheel + touch) */
-  function renderFilmstripMarquee() {
-    if (!filmstripTrack || !filmstripViewport) return;
+  /* Draggable Infinite  Gallery Reel Marquee (single rAF + inertia + wheel + touch) */
+  function renderGalleryReel() {
+    if (!galleryReelTrack || !galleryReelViewport) return;
     const items = MARQUEE_IDS.map((id) => workById.get(id)).filter(Boolean);
     if (!items.length) return;
 
@@ -1033,13 +1024,13 @@
       const realIdx = i % items.length;
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `filmstrip-item${w.contain ? ' is-contain' : ''}`;
+      btn.className = `gallery-reel-item${w.contain ? ' is-contain' : ''}`;
       btn.dataset.cursor = 'VIEW';
-      btn.setAttribute('aria-label', `從膠片帶開啟 ${w.code} ${w.title}`);
+      btn.setAttribute('aria-label', `從作品滑軌開啟 ${w.code} ${w.title}`);
       // Preload marquee frames eagerly to avoid blank flashes while gliding
       btn.innerHTML = `
         <img src="${w.file}" alt="${w.title}" loading="eager" decoding="async" draggable="false">
-        <span class="filmstrip-item-code">${w.code}</span>
+        <span class="gallery-reel-item-code">${w.code}</span>
       `;
       btn.addEventListener('click', (e) => {
         if (dragMoved) {
@@ -1047,13 +1038,13 @@
           e.stopPropagation();
           return;
         }
-        openLightbox(items, realIdx, '35MM FILMSTRIP · 精選膠片帶');
+        openLightbox(items, realIdx, 'GALLERY REEL · 精選作品');
       });
       fragment.appendChild(btn);
     });
 
-    filmstripTrack.innerHTML = '';
-    filmstripTrack.appendChild(fragment);
+    galleryReelTrack.innerHTML = '';
+    galleryReelTrack.appendChild(fragment);
 
     // Smooth single requestAnimationFrame physics loop
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1070,7 +1061,7 @@
     let lastFrameTime = performance.now();
 
     const getHalfWidth = () => {
-      const w = filmstripTrack.scrollWidth || 0;
+      const w = galleryReelTrack.scrollWidth || 0;
       return w > 0 ? w / 2 : 0;
     };
 
@@ -1105,18 +1096,18 @@
         wrapOffset();
       }
 
-      filmstripTrack.style.transform = `translate3d(${offset.toFixed(2)}px, 0, 0)`;
+      galleryReelTrack.style.transform = `translate3d(${offset.toFixed(2)}px, 0, 0)`;
       requestAnimationFrame(tick);
     };
 
-    filmstripViewport.addEventListener('pointerenter', (e) => {
+    galleryReelViewport.addEventListener('pointerenter', (e) => {
       if (e.pointerType === 'mouse') isHovering = true;
     });
-    filmstripViewport.addEventListener('pointerleave', () => {
+    galleryReelViewport.addEventListener('pointerleave', () => {
       isHovering = false;
     });
 
-    filmstripViewport.addEventListener('pointerdown', (e) => {
+    galleryReelViewport.addEventListener('pointerdown', (e) => {
       // Only handle primary button / touch
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       isDragging = true;
@@ -1126,19 +1117,19 @@
       lastX = e.clientX;
       lastMoveTime = performance.now();
       velocity = 0;
-      filmstripViewport.classList.add('is-dragging');
+      galleryReelViewport.classList.add('is-dragging');
     });
 
-    filmstripViewport.addEventListener('pointermove', (e) => {
+    galleryReelViewport.addEventListener('pointermove', (e) => {
       if (!isDragging || e.pointerId !== pointerId) return;
       const dx = e.clientX - lastX;
       const totalDx = Math.abs(e.clientX - startX);
       if (totalDx > 6 && !dragMoved) {
         dragMoved = true;
         // Capture only after passing drag threshold so quick clicks still hit child buttons cleanly
-        if (typeof filmstripViewport.setPointerCapture === 'function') {
+        if (typeof galleryReelViewport.setPointerCapture === 'function') {
           try {
-            filmstripViewport.setPointerCapture(pointerId);
+            galleryReelViewport.setPointerCapture(pointerId);
           } catch {
             // Ignore capture errors on synthetic events
           }
@@ -1160,11 +1151,11 @@
     const endDrag = (e) => {
       if (!isDragging || (e && e.pointerId !== pointerId)) return;
       isDragging = false;
-      filmstripViewport.classList.remove('is-dragging');
+      galleryReelViewport.classList.remove('is-dragging');
       idleUntil = performance.now() + 1500;
-      if (typeof filmstripViewport.releasePointerCapture === 'function' && pointerId !== null) {
+      if (typeof galleryReelViewport.releasePointerCapture === 'function' && pointerId !== null) {
         try {
-          filmstripViewport.releasePointerCapture(pointerId);
+          galleryReelViewport.releasePointerCapture(pointerId);
         } catch {
           // Ignore release errors
         }
@@ -1176,11 +1167,11 @@
       }, 60);
     };
 
-    filmstripViewport.addEventListener('pointerup', endDrag);
-    filmstripViewport.addEventListener('pointercancel', endDrag);
+    galleryReelViewport.addEventListener('pointerup', endDrag);
+    galleryReelViewport.addEventListener('pointercancel', endDrag);
 
     // Trackpad horizontal swipe / mouse wheel deltaX
-    filmstripViewport.addEventListener(
+    galleryReelViewport.addEventListener(
       'wheel',
       (e) => {
         if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
@@ -1259,7 +1250,7 @@
       ctx.fillRect(0, 0, width, height);
 
       if (enabled && points.length > 2) {
-        const isSafe = document.documentElement.classList.contains('safelight-mode');
+        const isSafe = document.documentElement.classList.contains('ambient-red');
         ctx.globalCompositeOperation = 'screen';
 
         const strands = isSafe
@@ -1585,7 +1576,7 @@
         const mode = btn.getAttribute('data-view');
         if (mode !== currentView) {
           setViewMode(mode);
-          syncContactFrameCodes();
+          syncIndexCodes();
         }
       });
     });
@@ -1601,7 +1592,7 @@
       });
     });
 
-    // Pocket Film Roll events
+    // Selection Tray events
     if (pocketTray) pocketTray.addEventListener('click', openPocketModal);
     if (pocketModalClose) pocketModalClose.addEventListener('click', closePocketModal);
     if (pocketModalBackdrop) pocketModalBackdrop.addEventListener('click', closePocketModal);
@@ -1758,9 +1749,9 @@
 
   /* Initialize */
   developObserver = createDevelopObserver();
-  initSafelight();
+  initAmbient();
   syncCounts();
-  renderFilmstripMarquee();
+  renderGalleryReel();
   renderGallery('all');
   renderNotes();
   renderPocketTray();

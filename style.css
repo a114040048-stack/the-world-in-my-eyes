@@ -1,6 +1,6 @@
 /* ==========================================================================
    THE WORLD IN MY EYES — Editorial Darkroom Exhibition Stylesheet
-   Iteration 1: Contact Sheet, Safelight Mode, Pocket Film Roll,
+   Iteration 1: Index Grid, Ambient Mode, Selection Tray,
                 Manual Focus, Develop Reveal, Viewfinder Cursor
    ========================================================================== */
 
@@ -29,11 +29,11 @@
   --container-max: 1320px;
   --gutter: clamp(20px, 4vw, 56px);
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-safelight: 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-ambient: 0.55s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* 暗房微紅安全燈模式 (Safelight Mode) */
-html.safelight-mode {
+/* 暗房微紅觀展光環境模式 (Ambient Mode) */
+html.ambient-red {
   --bg: #140707;
   --surface: #1C0A0A;
   --surface-elevated: #250E0E;
@@ -50,6 +50,18 @@ html.safelight-mode {
   --progress-color: #C95B4A;
 }
 
+html.ambient-warm {
+  --accent: #D9B982;
+  --accent-rgb: 217, 185, 130;
+  --border: rgba(217, 185, 130, 0.18);
+  --border-strong: rgba(217, 185, 130, 0.34);
+  --header-bg: rgba(18, 14, 10, 0.62);
+  --header-bg-scrolled: rgba(18, 14, 10, 0.88);
+}
+html.ambient-warm .ambient-glow {
+  opacity: 0.45;
+  background: radial-gradient(ellipse at 50% 0%, rgba(217, 160, 83, 0.11), transparent 58%);
+}
 /* Reset & Base */
 *,
 *::before,
@@ -69,7 +81,7 @@ html {
   background-color: var(--bg);
   color: var(--text);
   font-size: 16px;
-  transition: background-color var(--ease-safelight), color var(--ease-safelight);
+  transition: background-color var(--ease-ambient), color var(--ease-ambient);
 }
 
 body {
@@ -81,7 +93,7 @@ body {
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: background-color var(--ease-safelight), color var(--ease-safelight);
+  transition: background-color var(--ease-ambient), color var(--ease-ambient);
 }
 
 body.no-scroll {
@@ -143,10 +155,10 @@ code {
   transform-origin: left center;
   transform: scaleX(0);
   pointer-events: none;
-  transition: background-color var(--ease-safelight);
+  transition: background-color var(--ease-ambient);
 }
 
-/* 全頁極淡底片顆粒紋理 (SVG noise, opacity 0.035) */
+/* 全頁極淡作品顆粒紋理 (SVG noise, opacity 0.035) */
 .grain-overlay {
   position: fixed;
   inset: 0;
@@ -156,8 +168,8 @@ code {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
 }
 
-/* 暗房安全燈環境紅暈層 */
-.safelight-glow {
+/* 暗房觀展光環境環境紅暈層 */
+.ambient-glow {
   position: fixed;
   inset: 0;
   pointer-events: none;
@@ -167,10 +179,10 @@ code {
     radial-gradient(ellipse at 82% 8%, rgba(201, 91, 74, 0.22) 0%, transparent 52%),
     radial-gradient(ellipse at 12% 92%, rgba(201, 91, 74, 0.14) 0%, transparent 54%),
     inset 0 0 120px rgba(120, 24, 18, 0.28);
-  transition: opacity var(--ease-safelight);
+  transition: opacity var(--ease-ambient);
 }
 
-html.safelight-mode .safelight-glow {
+html.ambient-red .ambient-glow {
   opacity: 1;
 }
 
@@ -201,7 +213,7 @@ html.safelight-mode .safelight-glow {
   font-size: 0.92rem;
   font-weight: 300;
   color: var(--accent);
-  transition: transform 0.28s var(--ease-editorial), color var(--ease-safelight);
+  transition: transform 0.28s var(--ease-editorial), color var(--ease-ambient);
 }
 
 .vf-core {
@@ -223,7 +235,7 @@ html.safelight-mode .safelight-glow {
   border-radius: 2px;
 }
 
-html.safelight-mode .vf-cursor.is-active {
+html.ambient-red .vf-cursor.is-active {
   background: rgba(20, 7, 7, 0.68);
 }
 
@@ -252,7 +264,7 @@ html.safelight-mode .vf-cursor.is-active {
   padding-block: clamp(88px, 11vw, 152px);
   border-top: 1px solid var(--border);
   scroll-margin-top: var(--header-height);
-  transition: border-color var(--ease-safelight);
+  transition: border-color var(--ease-ambient);
 }
 
 /* Typography Helpers */
@@ -458,10 +470,10 @@ html.safelight-mode .vf-cursor.is-active {
   pointer-events: none;
   user-select: none;
   will-change: transform;
-  transition: -webkit-text-stroke-color var(--ease-safelight);
+  transition: -webkit-text-stroke-color var(--ease-ambient);
 }
 
-html.safelight-mode .bg-watermark {
+html.ambient-red .bg-watermark {
   -webkit-text-stroke-color: rgba(201, 91, 74, 0.11);
 }
 
@@ -470,7 +482,7 @@ html.safelight-mode .bg-watermark {
 .develop-media.portrait-frame,
 .develop-media .note-media {
   clip-path: inset(6% 0 0 0);
-  transition: clip-path 0.46s var(--ease-editorial), border-color 0.35s ease, background-color var(--ease-safelight), transform 0.25s var(--ease-editorial);
+  transition: clip-path 0.46s var(--ease-editorial), border-color 0.35s ease, background-color var(--ease-ambient), transform 0.25s var(--ease-editorial);
 }
 
 .develop-media.is-developed .gallery-frame,
@@ -490,12 +502,12 @@ html.safelight-mode .bg-watermark {
   transform: scale(1);
 }
 
-html.safelight-mode .develop-media.is-developed img {
+html.ambient-red .develop-media.is-developed img {
   filter: brightness(0.88) sepia(0.22) hue-rotate(-26deg) saturate(1.18) blur(0px);
 }
 
 /* ==========================================================================
-   1. Fixed Frosted-Glass Navbar + Safelight Toggle
+   1. Fixed Frosted-Glass Navbar + Ambient Toggle
    ========================================================================== */
 .site-header {
   position: fixed;
@@ -507,7 +519,7 @@ html.safelight-mode .develop-media.is-developed img {
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border-bottom: 1px solid var(--border);
-  transition: background-color var(--ease-safelight), border-color var(--ease-safelight);
+  transition: background-color var(--ease-ambient), border-color var(--ease-ambient);
 }
 
 .site-header.is-scrolled {
@@ -550,10 +562,10 @@ html.safelight-mode .develop-media.is-developed img {
   border-radius: 50%;
   background: var(--accent);
   opacity: 0.9;
-  transition: background-color var(--ease-safelight), box-shadow var(--ease-safelight);
+  transition: background-color var(--ease-ambient), box-shadow var(--ease-ambient);
 }
 
-html.safelight-mode .brand-dot {
+html.ambient-red .brand-dot {
   box-shadow: 0 0 10px rgba(201, 91, 74, 0.9);
 }
 
@@ -585,7 +597,7 @@ html.safelight-mode .brand-dot {
   background: var(--accent);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 0.38s var(--ease-editorial), background-color var(--ease-safelight);
+  transition: transform 0.38s var(--ease-editorial), background-color var(--ease-ambient);
 }
 
 .nav-link:hover,
@@ -645,8 +657,8 @@ html.safelight-mode .brand-dot {
   }
 }
 
-/* 暗房安全燈開關 */
-.safelight-toggle {
+/* 暗房觀展光環境開關 */
+.ambient-toggle {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -658,31 +670,31 @@ html.safelight-mode .brand-dot {
   letter-spacing: 0.2em;
   color: var(--text-muted);
   white-space: nowrap;
-  transition: border-color var(--ease-safelight), color var(--ease-safelight), background-color var(--ease-safelight), box-shadow var(--ease-safelight);
+  transition: border-color var(--ease-ambient), color var(--ease-ambient), background-color var(--ease-ambient), box-shadow var(--ease-ambient);
 }
 
-.safelight-toggle:hover {
+.ambient-toggle:hover {
   border-color: var(--border-strong);
   color: var(--text);
 }
 
-.safelight-lamp {
+.ambient-lamp {
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: #D8D4CC;
   opacity: 0.65;
-  transition: background-color var(--ease-safelight), box-shadow var(--ease-safelight), opacity 0.3s ease;
+  transition: background-color var(--ease-ambient), box-shadow var(--ease-ambient), opacity 0.3s ease;
 }
 
-html.safelight-mode .safelight-toggle {
+html.ambient-red .ambient-toggle {
   border-color: rgba(201, 91, 74, 0.72);
   color: #F4E6E2;
   background: rgba(201, 91, 74, 0.14);
   box-shadow: 0 0 14px rgba(201, 91, 74, 0.26);
 }
 
-html.safelight-mode .safelight-lamp {
+html.ambient-red .ambient-lamp {
   background: #C95B4A;
   opacity: 1;
   box-shadow: 0 0 9px rgba(201, 91, 74, 0.95);
@@ -745,7 +757,8 @@ html.safelight-mode .safelight-lamp {
   display: flex;
   align-items: baseline;
   gap: 16px;
-  padding-block: 14px;
+  padding-block: 22px 28px;
+  position: relative;
   border-bottom: 1px solid var(--border);
   font-family: var(--font-ui);
   font-size: 0.85rem;
@@ -801,10 +814,10 @@ html.safelight-mode .safelight-lamp {
     rgba(216, 212, 204, 0.05) 36%,
     transparent 70%
   );
-  transition: opacity 0.5s ease, background var(--ease-safelight);
+  transition: opacity 0.5s ease, background var(--ease-ambient);
 }
 
-html.safelight-mode .hero-spotlight {
+html.ambient-red .hero-spotlight {
   background: radial-gradient(
     460px circle at var(--spot-x, 50%) var(--spot-y, 50%),
     rgba(201, 91, 74, 0.28) 0%,
@@ -832,7 +845,7 @@ html.safelight-mode .hero-spotlight {
   transition: filter 0.32s var(--ease-editorial), transform 0.45s var(--ease-editorial);
 }
 
-html.safelight-mode .hero-image {
+html.ambient-red .hero-image {
   filter: contrast(1.08) brightness(calc(var(--focus-brightness) * 0.9)) sepia(0.28) hue-rotate(-26deg) saturate(1.2) blur(var(--focus-blur));
 }
 
@@ -842,10 +855,10 @@ html.safelight-mode .hero-image {
   background:
     radial-gradient(ellipse at center, rgba(11, 11, 11, 0.24) 0%, rgba(11, 11, 11, 0.72) 85%),
     linear-gradient(to bottom, rgba(11, 11, 11, 0.64) 0%, rgba(11, 11, 11, 0.14) 40%, rgba(11, 11, 11, 0.88) 100%);
-  transition: background var(--ease-safelight);
+  transition: background var(--ease-ambient);
 }
 
-html.safelight-mode .hero-scrim {
+html.ambient-red .hero-scrim {
   background:
     radial-gradient(ellipse at center, rgba(20, 7, 7, 0.22) 0%, rgba(20, 7, 7, 0.78) 85%),
     linear-gradient(to bottom, rgba(20, 7, 7, 0.68) 0%, rgba(20, 7, 7, 0.18) 40%, rgba(20, 7, 7, 0.94) 100%);
@@ -919,10 +932,10 @@ html.safelight-mode .hero-scrim {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--border);
-  transition: background-color var(--ease-safelight), border-color var(--ease-safelight);
+  transition: background-color var(--ease-ambient), border-color var(--ease-ambient);
 }
 
-html.safelight-mode .focus-control {
+html.ambient-red .focus-control {
   background: rgba(20, 7, 7, 0.64);
 }
 
@@ -1145,7 +1158,7 @@ html.safelight-mode .focus-control {
   border: 1px solid var(--border);
   padding: clamp(10px, 1.4vw, 18px);
   overflow: hidden;
-  transition: background-color var(--ease-safelight), border-color var(--ease-safelight);
+  transition: background-color var(--ease-ambient), border-color var(--ease-ambient);
 }
 
 .portrait-frame img {
@@ -1198,14 +1211,14 @@ html.safelight-mode .focus-control {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
-  transition: border-color var(--ease-safelight);
+  transition: border-color var(--ease-ambient);
 }
 
 .perspective-item {
   text-align: left;
   padding: clamp(28px, 3.2vw, 42px) clamp(20px, 2.8vw, 36px);
   border-right: 1px solid var(--border);
-  transition: background-color 0.4s ease, border-color var(--ease-safelight);
+  transition: background-color 0.4s ease, border-color var(--ease-ambient);
   display: flex;
   flex-direction: column;
 }
@@ -1263,130 +1276,87 @@ html.safelight-mode .focus-control {
 }
 
 /* ==========================================================================
-   Infinite 35mm Filmstrip Marquee (Between Statement & Series)
+   Infinite  Gallery Reel Marquee (Between Statement & Series)
    ========================================================================== */
-.filmstrip-section {
-  background: #070707;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
+.gallery-reel-section {
+  background: transparent;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   overflow: hidden;
   max-width: 100%;
-  transition: background-color var(--ease-safelight), border-color var(--ease-safelight);
+  transition: background-color var(--ease-ambient), border-color var(--ease-ambient);
 }
 
-html.safelight-mode .filmstrip-section {
+html.ambient-red .gallery-reel-section {
   background: #100505;
 }
 
-.filmstrip-edge-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  height: 28px;
-  padding-inline: var(--gutter);
-  font-family: var(--font-ui);
-  font-size: 0.56rem;
-  letter-spacing: 0.24em;
-  color: var(--film-edge-text);
-  position: relative;
+.gallery-reel-edge-bar {
+  height: 1px;
   overflow: hidden;
-  background-image: repeating-linear-gradient(
-    to right,
-    transparent 0px,
-    transparent 12px,
-    rgba(255, 255, 255, 0.14) 12px,
-    rgba(255, 255, 255, 0.14) 24px,
-    transparent 24px,
-    transparent 38px
-  );
-  background-size: 100% 10px;
-  background-repeat: no-repeat;
-  background-position: center;
+  background: rgba(255, 255, 255, 0.12);
 }
-
-html.safelight-mode .filmstrip-edge-bar {
-  background-image: repeating-linear-gradient(
-    to right,
-    transparent 0px,
-    transparent 12px,
-    rgba(201, 91, 74, 0.34) 12px,
-    rgba(201, 91, 74, 0.34) 24px,
-    transparent 24px,
-    transparent 38px
-  );
-}
-
-.filmstrip-edge-copy {
-  position: relative;
-  z-index: 1;
-  background: #070707;
-  padding-inline: 10px;
-  white-space: nowrap;
-  transition: background-color var(--ease-safelight);
-}
-
-html.safelight-mode .filmstrip-edge-copy {
-  background: #100505;
-}
-
-.filmstrip-viewport {
+.gallery-reel-edge-copy { display: none; }
+.gallery-reel-viewport {
   overflow: hidden;
   width: 100%;
-  padding-block: 14px;
+  padding-block: 22px 28px;
+  position: relative;
   cursor: grab;
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
 }
 
-.filmstrip-viewport.is-dragging {
+.gallery-reel-viewport.is-dragging {
   cursor: grabbing;
 }
 
-.filmstrip-track {
+.gallery-reel-track {
   display: flex;
   align-items: center;
   width: max-content;
-  gap: 12px;
+  gap: 18px;
   will-change: transform;
   transform: translate3d(0, 0, 0);
 }
 
-.filmstrip-item {
+.gallery-reel-item {
   position: relative;
   flex-shrink: 0;
   width: clamp(190px, 21vw, 270px);
   aspect-ratio: 3 / 2;
   overflow: hidden;
   background: #000;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 0;
+  box-shadow: 0 0 0 rgba(var(--accent-rgb), 0);
   transition: border-color 0.3s ease, transform 0.35s var(--ease-editorial);
 }
 
-html.safelight-mode .filmstrip-item {
+html.ambient-red .gallery-reel-item {
   border-color: rgba(201, 91, 74, 0.32);
 }
 
-.filmstrip-item:hover {
+.gallery-reel-item:hover {
   border-color: var(--accent);
-  transform: scale(1.03);
+  transform: translateY(-4px);
+  box-shadow: 0 10px 30px rgba(var(--accent-rgb), 0.12);
   z-index: 2;
 }
 
-.filmstrip-item img {
+.gallery-reel-item img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
 
-.filmstrip-item.is-contain img {
+.gallery-reel-item.is-contain img {
   object-fit: contain;
   background: #000;
 }
 
-.filmstrip-item-code {
+.gallery-reel-item-code {
   position: absolute;
   bottom: 6px;
   left: 8px;
@@ -1399,7 +1369,7 @@ html.safelight-mode .filmstrip-item {
 }
 
 /* ==========================================================================
-   4. Series — Uncropped Multi-Column Masonry & 35mm Contact Sheet Toggle
+   4. Series — Uncropped Multi-Column Masonry &  Index Grid Toggle
    ========================================================================== */
 .series-header-tools {
   display: flex;
@@ -1414,7 +1384,7 @@ html.safelight-mode .filmstrip-item {
   background: var(--surface);
   padding: 3px;
   gap: 2px;
-  transition: background-color var(--ease-safelight), border-color var(--ease-safelight);
+  transition: background-color var(--ease-ambient), border-color var(--ease-ambient);
 }
 
 .view-btn {
@@ -1547,7 +1517,7 @@ html.safelight-mode .filmstrip-item {
   background: var(--surface);
   border: 1px solid var(--border);
   transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateZ(var(--tilt-z, 0px));
-  transition: border-color 0.45s ease, background-color var(--ease-safelight), transform 0.25s ease-out, box-shadow 0.35s ease;
+  transition: border-color 0.45s ease, background-color var(--ease-ambient), transform 0.25s ease-out, box-shadow 0.35s ease;
   will-change: transform;
 }
 
@@ -1592,7 +1562,7 @@ html.safelight-mode .filmstrip-item {
   filter: brightness(1.04) blur(0px);
 }
 
-html.safelight-mode .gallery-card.is-developed .gallery-trigger:hover .gallery-frame img {
+html.ambient-red .gallery-card.is-developed .gallery-trigger:hover .gallery-frame img {
   filter: brightness(0.98) sepia(0.18) hue-rotate(-24deg) saturate(1.18) blur(0px);
 }
 
@@ -1615,14 +1585,14 @@ html.safelight-mode .gallery-card.is-developed .gallery-trigger:hover .gallery-f
 }
 
 /* Gallery Wall uses natural uncropped proportion (height: auto) for ALL images.
-   Contact Sheet preserves 3/4 contain on night-03..06 so thin crimson trails never clip. */
-.gallery-grid.is-contact-sheet .gallery-card.is-contain-plate .gallery-frame img {
+   Index Grid preserves 3/4 contain on night-03..06 so thin crimson trails never clip. */
+.gallery-grid.is-index-grid .gallery-card.is-contain-plate .gallery-frame img {
   aspect-ratio: 3 / 4;
   object-fit: contain;
   background: #000;
 }
 
-.gallery-grid.is-contact-sheet .plate-desc {
+.gallery-grid.is-index-grid .plate-desc {
   display: none;
 }
 
@@ -1663,137 +1633,53 @@ html.safelight-mode .gallery-card.is-developed .gallery-trigger:hover .gallery-f
   font-weight: 600;
 }
 
-/* Film-strip elements hidden in Gallery Wall mode */
-.film-strip-edge {
-  display: none;
-}
-
-/* ==========================================================================
-   35mm Contact Sheet Mode (Tight, Rich Proof Sheet)
-   ========================================================================== */
-.gallery-grid.is-contact-sheet {
+/* Index Grid — contemporary dark annual, no frame decoration */
+.gallery-grid.is-index-grid {
   display: grid;
   column-count: unset;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  column-gap: 10px;
-  row-gap: 12px;
+  gap: 12px;
   align-items: stretch;
 }
-
-.gallery-grid.is-contact-sheet .gallery-card {
+.gallery-grid.is-index-grid .gallery-card {
   display: flex;
   flex-direction: column;
   margin: 0;
-  background: #080808;
-  border: 1px solid rgba(255, 255, 255, 0.12);
   padding: 0;
-  transition: opacity 0.4s var(--ease-editorial), transform 0.4s var(--ease-editorial), background-color var(--ease-safelight), border-color var(--ease-safelight);
+  background: var(--surface);
+  border: 1px solid var(--border);
 }
-
-html.safelight-mode .gallery-grid.is-contact-sheet .gallery-card {
-  background: #110606;
-  border-color: rgba(201, 91, 74, 0.28);
+.gallery-index-edge-edge { display: none; }
+.gallery-grid.is-index-grid .plate-code {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
 }
+.gallery-grid.is-index-grid .plate-cat { display: inline; }
+.gallery-grid.is-index-grid .collect-btn { top: 10px; right: 10px; }
 
-.gallery-grid.is-contact-sheet .film-strip-edge {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 24px;
-  padding-inline: 8px;
-  font-family: var(--font-ui);
-  font-size: 0.56rem;
-  letter-spacing: 0.18em;
-  color: var(--film-edge-text);
-  position: relative;
-  overflow: hidden;
-  background-image:
-    repeating-linear-gradient(
-      to right,
-      transparent 0px,
-      transparent 8px,
-      var(--film-hole) 8px,
-      var(--film-hole) 20px,
-      transparent 20px,
-      transparent 28px
-    );
-  background-size: 100% 10px;
-  background-repeat: no-repeat;
-  background-position: center;
-}
-
-.gallery-grid.is-contact-sheet .film-strip-edge::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    repeating-linear-gradient(
-      to right,
-      transparent 0px,
-      transparent 8px,
-      rgba(255, 255, 255, 0.16) 8px,
-      rgba(255, 255, 255, 0.16) 20px,
-      transparent 20px,
-      transparent 28px
-    );
-  background-size: 100% 12px;
-  background-repeat: no-repeat;
-  background-position: center;
-  opacity: 0.3;
-  pointer-events: none;
-}
-
-html.safelight-mode .gallery-grid.is-contact-sheet .film-strip-edge::before {
-  background:
-    repeating-linear-gradient(
-      to right,
-      transparent 0px,
-      transparent 8px,
-      rgba(201, 91, 74, 0.35) 8px,
-      rgba(201, 91, 74, 0.35) 20px,
-      transparent 20px,
-      transparent 28px
-    );
-  background-size: 100% 12px;
-  background-repeat: no-repeat;
-  background-position: center;
-}
-
-.gallery-grid.is-contact-sheet .film-edge-text {
-  position: relative;
-  z-index: 1;
-  background: #080808;
-  padding-inline: 5px;
-  transition: background-color var(--ease-safelight);
-}
-
-html.safelight-mode .gallery-grid.is-contact-sheet .film-edge-text {
-  background: #110606;
-}
-
-.gallery-grid.is-contact-sheet .gallery-frame {
+.gallery-grid.is-index-grid .gallery-frame {
   border: none;
   margin-inline: 4px;
   background: #000;
 }
 
-.gallery-grid.is-contact-sheet .gallery-frame img {
+.gallery-grid.is-index-grid .gallery-frame img {
   aspect-ratio: 3 / 2;
   object-fit: cover;
 }
 
-.gallery-grid.is-contact-sheet .plate-caption {
+.gallery-grid.is-index-grid .plate-caption {
   margin-top: 0;
   padding: 4px 8px 6px;
   border-top: none;
   font-size: 0.66rem;
 }
 
-.gallery-grid.is-contact-sheet .plate-cat {
+.gallery-grid.is-index-grid .plate-cat {
   display: none;
 }
 
-.gallery-grid.is-contact-sheet .collect-btn {
+.gallery-grid.is-index-grid .collect-btn {
   top: 29px;
   right: 9px;
   width: 24px;
@@ -1810,7 +1696,7 @@ html.safelight-mode .gallery-grid.is-contact-sheet .film-edge-text {
   font-weight: 300;
   line-height: 1.85;
   color: var(--text-muted);
-  transition: background-color var(--ease-safelight), border-color var(--ease-safelight);
+  transition: background-color var(--ease-ambient), border-color var(--ease-ambient);
 }
 
 .archival-label {
@@ -1837,7 +1723,7 @@ html.safelight-mode .gallery-grid.is-contact-sheet .film-edge-text {
   text-align: left;
   background: var(--surface);
   border: 1px solid var(--border);
-  transition: border-color 0.4s ease, transform 0.45s var(--ease-editorial), background-color var(--ease-safelight);
+  transition: border-color 0.4s ease, transform 0.45s var(--ease-editorial), background-color var(--ease-ambient);
 }
 
 .note-card:hover {
@@ -1983,7 +1869,7 @@ html.safelight-mode .gallery-grid.is-contact-sheet .film-edge-text {
   padding: clamp(28px, 3.6vw, 44px) clamp(24px, 4vw, 48px);
   background: var(--surface);
   border: 1px solid var(--border);
-  transition: background-color var(--ease-safelight), border-color var(--ease-safelight);
+  transition: background-color var(--ease-ambient), border-color var(--ease-ambient);
 }
 
 .contact-banner-copy .eyebrow {
@@ -2007,7 +1893,7 @@ html.safelight-mode .gallery-grid.is-contact-sheet .film-edge-text {
   color: var(--text);
   font-size: 0.88rem;
   letter-spacing: 0.12em;
-  transition: background-color 0.35s ease, color 0.35s ease, border-color var(--ease-safelight);
+  transition: background-color 0.35s ease, color 0.35s ease, border-color var(--ease-ambient);
 }
 
 .postcard-toggle-btn:hover,
@@ -2278,7 +2164,7 @@ html.safelight-mode .gallery-grid.is-contact-sheet .film-edge-text {
   margin-bottom: 20px;
 }
 
-/* Footer — generous bottom clearance so floating Pocket Film Roll tray never covers text */
+/* Footer — generous bottom clearance so floating Selection Tray tray never covers text */
 .site-footer {
   border-top: 1px solid var(--border);
   padding-block: clamp(40px, 5vw, 64px) clamp(128px, 12vw, 152px);
@@ -2315,7 +2201,7 @@ html.safelight-mode .gallery-grid.is-contact-sheet .film-edge-text {
 }
 
 /* ==========================================================================
-   我的口袋底片（Pocket Film Roll Floating Tray + Modal）
+   我的選片夾（Selection Tray Floating Tray + Modal）
    ========================================================================== */
 .pocket-tray {
   position: fixed;
@@ -2333,10 +2219,10 @@ html.safelight-mode .gallery-grid.is-contact-sheet .film-edge-text {
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.58);
   padding: 0;
   overflow: hidden;
-  transition: transform 0.5s var(--ease-editorial), opacity 0.4s ease, background-color var(--ease-safelight), border-color var(--ease-safelight);
+  transition: transform 0.5s var(--ease-editorial), opacity 0.4s ease, background-color var(--ease-ambient), border-color var(--ease-ambient);
 }
 
-html.safelight-mode .pocket-tray {
+html.ambient-red .pocket-tray {
   background: rgba(26, 9, 9, 0.9);
 }
 
@@ -2350,21 +2236,7 @@ html.safelight-mode .pocket-tray {
   border-color: var(--accent);
 }
 
-.pocket-sprockets {
-  display: block;
-  height: 5px;
-  width: 100%;
-  background: repeating-linear-gradient(
-    to right,
-    transparent 0px,
-    transparent 6px,
-    rgba(var(--accent-rgb), 0.38) 6px,
-    rgba(var(--accent-rgb), 0.38) 14px,
-    transparent 14px,
-    transparent 20px
-  );
-  border-bottom: 1px solid var(--border);
-}
+
 
 .pocket-tray-inner {
   display: flex;
@@ -2456,7 +2328,7 @@ html.safelight-mode .pocket-tray {
   border: 1px solid var(--border-strong);
   transform: translateY(20px);
   opacity: 0;
-  transition: transform 0.45s var(--ease-editorial), opacity 0.35s ease, background-color var(--ease-safelight);
+  transition: transform 0.45s var(--ease-editorial), opacity 0.35s ease, background-color var(--ease-ambient);
 }
 
 .pocket-modal.is-open .pocket-modal-shell {
@@ -2617,7 +2489,7 @@ html.safelight-mode .pocket-tray {
   border-left: 1px solid var(--border);
   transform: translateX(100%);
   pointer-events: none;
-  transition: transform 0.55s var(--ease-editorial), background-color var(--ease-safelight);
+  transition: transform 0.55s var(--ease-editorial), background-color var(--ease-ambient);
   display: flex;
   flex-direction: column;
 }
@@ -2819,7 +2691,7 @@ html.safelight-mode .pocket-tray {
   transition: opacity 0.35s ease;
 }
 
-html.safelight-mode .lightbox {
+html.ambient-red .lightbox {
   background: rgba(16, 5, 5, 0.96);
 }
 
@@ -2965,7 +2837,7 @@ html.safelight-mode .lightbox {
     margin-bottom: 12px;
   }
 
-  .gallery-grid.is-contact-sheet {
+  .gallery-grid.is-index-grid {
     column-count: unset;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px;
@@ -2994,11 +2866,11 @@ html.safelight-mode .lightbox {
     display: block;
   }
 
-  .safelight-label {
+  .ambient-label {
     display: none;
   }
 
-  .safelight-toggle {
+  .ambient-toggle {
     padding: 8px;
   }
 
@@ -3047,7 +2919,7 @@ html.safelight-mode .lightbox {
     border-right: none;
   }
 
-  .gallery-grid.is-contact-sheet {
+  .gallery-grid.is-index-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -3092,7 +2964,7 @@ html.safelight-mode .lightbox {
     margin-bottom: 12px;
   }
 
-  .gallery-grid.is-contact-sheet {
+  .gallery-grid.is-index-grid {
     column-count: unset;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
@@ -3102,7 +2974,7 @@ html.safelight-mode .lightbox {
     padding-bottom: 136px;
   }
 
-  .filmstrip-edge-copy:last-child {
+  .gallery-reel-edge-copy:last-child {
     display: none;
   }
 
@@ -3149,7 +3021,7 @@ html.safelight-mode .lightbox {
   .postcard-panel,
   .mobile-nav,
   .pocket-tray,
-  .safelight-glow {
+  .ambient-glow {
     transition: none;
   }
 
@@ -3169,7 +3041,7 @@ html.safelight-mode .lightbox {
     transform: none;
   }
 
-  .filmstrip-track {
+  .gallery-reel-track {
     animation: none;
   }
 

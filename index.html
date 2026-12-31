@@ -15,11 +15,11 @@
   <!-- 頂部 1px 捲動進度條 -->
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
 
-  <!-- 全頁極淡底片顆粒紋理 (SVG noise, opacity 0.035) -->
+  <!-- 全頁極淡作品顆粒紋理 (SVG noise, opacity 0.035) -->
   <div class="grain-overlay" aria-hidden="true"></div>
 
-  <!-- 暗房安全燈環境紅暈層 -->
-  <div class="safelight-glow" aria-hidden="true"></div>
+  <!-- 暗房觀展光環境環境紅暈層 -->
+  <div class="ambient-glow" aria-hidden="true"></div>
 
   <!-- 桌機相機觀景窗游標 (pointer: fine 才顯示) -->
   <div class="vf-cursor" id="vf-cursor" aria-hidden="true">
@@ -39,7 +39,7 @@
       <span class="shutter-line"></span>
       <span class="shutter-brand">THE WORLD IN MY EYES</span>
       <span class="shutter-count" id="shutter-count">001</span>
-      <span class="shutter-meta">/ 049 PLATES · SHUTTER READY</span>
+      <span class="shutter-meta">EVF · FOCUS LOCK</span>
     </div>
   </div>
 
@@ -72,17 +72,17 @@
           <span class="trail-label">TRAIL</span>
         </button>
 
-        <!-- 暗房安全燈開關 -->
+        <!-- 暗房觀展光環境開關 -->
         <button
           type="button"
-          class="safelight-toggle"
-          id="safelight-toggle"
+          class="ambient-toggle"
+          id="ambient-toggle"
           aria-pressed="false"
-          aria-label="切換暗房微紅安全燈模式"
-          title="暗房安全燈模式（Safelight Mode）"
+          aria-label="循環觀展光環境 5600K、3200K、RED"
+          title="觀展環境色溫切換"
         >
-          <span class="safelight-lamp" aria-hidden="true"></span>
-          <span class="safelight-label">SAFELIGHT</span>
+          <span class="ambient-lamp" aria-hidden="true"></span>
+          <span class="ambient-label">AMBIENT · 5600K</span>
         </button>
 
         <button
@@ -150,16 +150,16 @@
 
       <!-- 左下：手動對焦控制條 (Manual Focus Control) -->
       <div class="hero-meta">
-        <span class="hero-index" id="hero-plate-count">PLATE 01 — 49</span>
+        <span class="hero-index" id="hero-plate-count">IMAGE 01 — 49</span>
 
         <div class="focus-control" role="group" aria-label="主視覺手動對焦控制">
           <div class="focus-top">
-            <span class="focus-label">FOCUS</span>
+            <span class="focus-label">FOCUS · MF</span>
             <span class="focus-readout" id="focus-readout">∞ SHARP</span>
             <button type="button" class="focus-af-btn" id="focus-af-btn" title="自動拉回清晰對焦">AF</button>
           </div>
           <div class="focus-track-wrap">
-            <span class="focus-tick-label" aria-hidden="true">0.4m</span>
+            <span class="focus-tick-label" aria-hidden="true">MF · CLOSE</span>
             <input
               type="range"
               id="hero-focus-range"
@@ -169,7 +169,7 @@
               value="100"
               aria-label="調整主視覺對焦清晰度"
             >
-            <span class="focus-tick-label" aria-hidden="true">∞</span>
+            <span class="focus-tick-label" aria-hidden="true">∞ · AF</span>
           </div>
         </div>
       </div>
@@ -251,20 +251,20 @@
       </div>
     </section>
 
-    <!-- 電影級無限流動 35mm 底片帶 (Infinite Filmstrip Marquee) -->
-    <section class="filmstrip-section" aria-label="精選 35mm 膠片帶">
-      <div class="filmstrip-edge-bar filmstrip-edge-top" aria-hidden="true">
-        <span class="filmstrip-edge-copy">THE WORLD IN MY EYES &nbsp;·&nbsp; SLOW SHUTTER &nbsp;·&nbsp; URBAN DOCUMENTARY &nbsp;·&nbsp; 2026</span>
-        <span class="filmstrip-edge-copy">KODAK TRI-X FEEL &nbsp;·&nbsp; 35MM ARCHIVE &nbsp;·&nbsp; TAIWAN</span>
+    <!-- 電影級無限流動  作品帶 (Infinite Gallery Reel Marquee) -->
+    <section class="gallery-reel-section" aria-label="精選作品滑軌 · GALLERY REEL">
+      <div class="gallery-reel-edge-bar gallery-reel-edge-top" aria-hidden="true">
+        <span class="gallery-reel-edge-copy">THE WORLD IN MY EYES &nbsp;·&nbsp; SLOW SHUTTER &nbsp;·&nbsp; URBAN DOCUMENTARY &nbsp;·&nbsp; 2026</span>
+        <span class="gallery-reel-edge-copy">OPTICAL GALLERY &nbsp;·&nbsp;  ARCHIVE &nbsp;·&nbsp; TAIWAN</span>
       </div>
-      <div class="filmstrip-viewport" id="filmstrip-viewport">
-        <div class="filmstrip-track" id="filmstrip-track">
+      <div class="gallery-reel-viewport" id="gallery-reel-viewport">
+        <div class="gallery-reel-track" id="gallery-reel-track">
           <!-- Populated dynamically from real images/ entries by script.js -->
         </div>
       </div>
-      <div class="filmstrip-edge-bar filmstrip-edge-bottom" aria-hidden="true">
-        <span class="filmstrip-edge-copy">SAFETY FILM &nbsp;·&nbsp; 49 FRAMES &nbsp;·&nbsp; NOCTURNE / PASSERSBY / SPACES</span>
-        <span class="filmstrip-edge-copy">拖曳左右滑動 · 點擊放大</span>
+      <div class="gallery-reel-edge-bar gallery-reel-edge-bottom" aria-hidden="true">
+        <span class="gallery-reel-edge-copy">DIGITAL VIEWFINDER &nbsp;·&nbsp; 49 FRAMES &nbsp;·&nbsp; NOCTURNE / PASSERSBY / SPACES</span>
+        <span class="gallery-reel-edge-copy">拖曳左右滑動 · 點擊放大</span>
       </div>
     </section>
 
@@ -283,25 +283,25 @@
               顯示 <strong id="visible-count">49</strong> 件作品
             </p>
 
-            <!-- 藝廊牆 ⇄ 35mm 底片接觸表切換 -->
+            <!-- 藝廊牆 / WALL ⇄  索引網格切換 -->
             <div class="view-switch" role="group" aria-label="展間檢視模式切換">
               <button
                 type="button"
                 class="view-btn is-active"
-                data-view="gallery"
+                data-view="wall"
                 aria-pressed="true"
               >
                 <span class="view-icon" aria-hidden="true">▦</span>
-                <span>藝廊牆</span>
+                <span>藝廊牆 / WALL</span>
               </button>
               <button
                 type="button"
                 class="view-btn"
-                data-view="contact"
+                data-view="index"
                 aria-pressed="false"
               >
-                <span class="view-icon" aria-hidden="true">🎞</span>
-                <span>35mm 接觸表</span>
+                <span class="view-icon" aria-hidden="true">▤</span>
+                <span> 索引網格 / INDEX</span>
               </button>
             </div>
           </div>
@@ -324,7 +324,7 @@
             <span>空間日常</span>
             <sup class="filter-count" data-filter-count="space">25</sup>
           </button>
-          <span class="filter-tip">點擊照片右上角 <strong>+</strong> 可收入底片匣</span>
+          <span class="filter-tip">點擊照片右上角 <strong>+</strong> 可收入選片夾</span>
         </div>
 
         <div class="gallery-grid" id="gallery-grid" aria-live="polite">
@@ -342,7 +342,7 @@
             <p class="eyebrow">03 &nbsp;/&nbsp; FIELD NOTES</p>
             <h2 class="section-heading">影像筆記</h2>
           </div>
-          <p class="section-aside">點擊任一篇卡片，展開側邊閱讀抽屜與對應底片</p>
+          <p class="section-aside">點擊任一篇卡片，展開側邊閱讀抽屜與對應作品</p>
         </div>
 
         <div class="notes-grid" id="notes-grid">
@@ -483,17 +483,16 @@
     </div>
   </footer>
 
-  <!-- 我的口袋底片（底部浮動半透明底片匣） -->
+  <!-- 我的選片夾（底部浮動半透明選片夾） -->
   <button
     type="button"
     class="pocket-tray"
     id="pocket-tray"
-    aria-label="展開我的口袋底片收藏"
+    aria-label="展開我的策展選片清單"
     aria-hidden="true"
   >
-    <span class="pocket-sprockets" aria-hidden="true"></span>
     <span class="pocket-tray-inner">
-      <span class="pocket-label">POCKET FILM ROLL</span>
+      <span class="pocket-label">SELECTION</span>
       <span class="pocket-count" id="pocket-count">0 張</span>
       <span class="pocket-thumbs" id="pocket-thumbs" aria-hidden="true"></span>
       <span class="pocket-open-hint">檢視小展 ↗</span>
@@ -506,13 +505,13 @@
     <div class="pocket-modal-shell">
       <div class="pocket-modal-header">
         <div>
-          <p class="drawer-kicker">POCKET FILM ROLL &nbsp;·&nbsp; CURATED SELECTION</p>
+          <p class="drawer-kicker">SELECTION &nbsp;·&nbsp; CURATED SELECTION</p>
           <h3 class="pocket-modal-title" id="pocket-modal-title">專屬你的城市小展</h3>
           <p class="pocket-modal-sub" id="pocket-modal-sub">已收藏 0 張作品</p>
         </div>
         <div class="pocket-modal-actions">
           <button type="button" class="btn-ghost" id="pocket-clear-btn">清空收藏</button>
-          <button type="button" class="icon-close" id="pocket-modal-close" aria-label="關閉我的口袋底片彈窗">×</button>
+          <button type="button" class="icon-close" id="pocket-modal-close" aria-label="關閉我的選片夾彈窗">×</button>
         </div>
       </div>
 
