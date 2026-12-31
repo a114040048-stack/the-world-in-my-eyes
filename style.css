@@ -2154,6 +2154,17 @@ html.safelight-mode .gallery-grid.is-contact-sheet .film-edge-text {
   background: rgba(255, 255, 255, 0.05);
 }
 
+.postcard-form input:-webkit-autofill,
+.postcard-form input:-webkit-autofill:hover,
+.postcard-form input:-webkit-autofill:focus,
+.postcard-form textarea:-webkit-autofill,
+.postcard-form textarea:-webkit-autofill:hover,
+.postcard-form textarea:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px rgba(255, 255, 255, 0.03) inset !important;
+  -webkit-text-fill-color: var(--text) !important;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
 .form-group.has-error input,
 .form-group.has-error textarea {
   border-color: var(--error);

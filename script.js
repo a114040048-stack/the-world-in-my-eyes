@@ -1670,7 +1670,8 @@
 
     const postcardSubmit = document.getElementById('postcard-submit');
     const postcardStatus = document.getElementById('postcard-status');
-    const senderHoney = document.getElementById('sender-honey');
+    const postcardFallback = document.getElementById('postcard-fallback');
+    const senderReplyTo = document.getElementById('sender-replyto');
     const FORMSUBMIT_ENDPOINT = 'https://formsubmit.co/ajax/b0965316813@gmail.com';
 
     const showPostcardStatus = (msg) => {
@@ -1687,10 +1688,10 @@
     postcardForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       showPostcardStatus('');
+      if (postcardFallback) postcardFallback.hidden = true;
       const result = validatePostcard();
       if (!result) return;
 
-      const honeyVal = senderHoney ? senderHoney.value.trim() : '';
       const originalLabel = postcardSubmit ? postcardSubmit.textContent : '蓋章寄出';
       if (postcardSubmit) {
         postcardSubmit.disabled = true;
@@ -1698,34 +1699,24 @@
       }
 
       try {
+        if (senderReplyTo) senderReplyTo.value = result.emailVal;
         const res = await fetch(FORMSUBMIT_ENDPOINT, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify({
-            name: result.nameVal,
-            email: result.emailVal,
-            message: result.msgVal,
-            _subject: '來自《THE WORLD IN MY EYES》的新明信片',
-            _replyto: result.emailVal,
-            _honey: honeyVal,
-            _template: 'table',
-            _captcha: 'false',
-          }),
+          headers: { Accept: 'application/json' },
+          body: new FormData(postcardForm),
         });
 
-        let data = {};
+        const raw = await res.text();
+        let data;
         try {
-          data = await res.json();
+          data = JSON.parse(raw);
         } catch {
-          data = {};
+          data = null;
         }
 
-        const msgText = String(data.message || '');
-        const needsActivation = /activate|confirm|activation/i.test(msgText);
-        const isSuccess = res.ok && data.success !== false && data.success !== 'false' && !needsActivation;
+        const responseReason = String(data?.message || data?.error || raw || `HTTP ${res.status}`).trim();
+        const needsActivation = /activate|activation|confirm|verify/i.test(responseReason);
+        const isSuccess = res.ok && data !== null && data.success !== false && data.success !== 'false' && !needsActivation;
 
         if (isSuccess) {
           receiptText.textContent = `寄件人：${result.nameVal}（${result.emailVal}）\n\n「${result.msgVal}」`;
@@ -1734,23 +1725,26 @@
           postcardReceipt.hidden = false;
         } else if (needsActivation) {
           showPostcardStatus(
-            '此表單尚未完成啟用：請先前往創作者 Gmail 信箱（b0965316813@gmail.com）開啟 FormSubmit 確認信並點擊「Activate Form」，完成後即可直接寄信。'
+            '已觸發首次啟用流程！請至 b0965316813@gmail.com（含垃圾郵件夾）點擊 FormSubmit 的 Activate Form 確認信後再試一次。'
           );
         } else {
-          showPostcardStatus(
-            '明信片暫時無法寄出，已幫你保留輸入內容，請稍後再試一次。'
-          );
+          showPostcardStatus(`明信片尚未寄出（HTTP ${res.status}）：${responseReason}`);
         }
-      } catch {
-        showPostcardStatus(
-          '網路連線異常，明信片尚未寄出，已幫你保留輸入內容，請確認網路後再試一次。'
-        );
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : String(error);
+        showPostcardStatus(`AJAX 送出失敗：${reason || '未知錯誤'}。輸入內容已保留，可使用下方傳統方式送出。`);
+        if (postcardFallback) postcardFallback.hidden = false;
       } finally {
         if (postcardSubmit) {
           postcardSubmit.disabled = false;
           postcardSubmit.textContent = originalLabel;
         }
       }
+    });
+
+    postcardFallback?.addEventListener('click', () => {
+      if (senderReplyTo) senderReplyTo.value = document.getElementById('sender-email').value.trim();
+      HTMLFormElement.prototype.submit.call(postcardForm);
     });
 
     postcardReset.addEventListener('click', () => {
