@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>THE WORLD IN MY EYES — 城市紀錄線上攝影展</title>
+  <meta name="description" content="把尋常街景，停留在光影與情緒之間。THE WORLD IN MY EYES 城市紀錄線上攝影展（Urban Documentary）。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="images/hero-cover.jpg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 頂部 1px 捲動進度條 -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- 全頁極淡底片顆粒紋理 (SVG noise, opacity 0.035) -->
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- 暗房安全燈環境紅暈層 -->
+  <div class="safelight-glow" aria-hidden="true"></div>
+
+  <!-- 桌機相機觀景窗游標 (pointer: fine 才顯示) -->
+  <div class="vf-cursor" id="vf-cursor" aria-hidden="true">
+    <span class="vf-bracket vf-bracket-left">[</span>
+    <span class="vf-core" id="vf-core">+</span>
+    <span class="vf-bracket vf-bracket-right">]</span>
+  </div>
+
+  <!-- 慢門滑鼠光軌畫布 (桌機限定, pointer-events: none) -->
+  <canvas class="trail-canvas" id="trail-canvas" aria-hidden="true"></canvas>
+
+  <!-- 1.2 秒快門開場轉場 (Shutter Aperture Preloader, 強制保險移除) -->
+  <div class="shutter-preloader" id="shutter-preloader" aria-hidden="true">
+    <div class="shutter-blade shutter-blade-top"></div>
+    <div class="shutter-blade shutter-blade-bottom"></div>
+    <div class="shutter-readout">
+      <span class="shutter-line"></span>
+      <span class="shutter-brand">THE WORLD IN MY EYES</span>
+      <span class="shutter-count" id="shutter-count">001</span>
+      <span class="shutter-meta">/ 049 PLATES · SHUTTER READY</span>
+    </div>
+  </div>
+
+  <!-- 1. 固定毛玻璃導覽列 -->
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a href="#hero" class="brand" aria-label="回到頁首：THE WORLD IN MY EYES">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>THE WORLD IN MY EYES</span>
+      </a>
+
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主導覽選單">
+          <a href="#statement" class="nav-link" data-nav="statement">Statement</a>
+          <a href="#series" class="nav-link" data-nav="series">Series</a>
+          <a href="#notes" class="nav-link" data-nav="notes">Notes</a>
+          <a href="#contact" class="nav-link" data-nav="contact">Contact</a>
+        </nav>
+
+        <!-- 慢門光軌開關（桌機） -->
+        <button
+          type="button"
+          class="trail-toggle"
+          id="trail-toggle"
+          aria-pressed="true"
+          aria-label="切換慢門滑鼠光軌效果"
+          title="慢門滑鼠光軌（Slow-Shutter Trail）"
+        >
+          <span class="trail-dot" aria-hidden="true"></span>
+          <span class="trail-label">TRAIL</span>
+        </button>
+
+        <!-- 暗房安全燈開關 -->
+        <button
+          type="button"
+          class="safelight-toggle"
+          id="safelight-toggle"
+          aria-pressed="false"
+          aria-label="切換暗房微紅安全燈模式"
+          title="暗房安全燈模式（Safelight Mode）"
+        >
+          <span class="safelight-lamp" aria-hidden="true"></span>
+          <span class="safelight-label">SAFELIGHT</span>
+        </button>
+
+        <button
+          type="button"
+          class="menu-toggle"
+          id="menu-toggle"
+          aria-label="開啟導覽選單"
+          aria-expanded="false"
+          aria-controls="mobile-nav"
+        >
+          <span class="menu-line"></span>
+          <span class="menu-line"></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-nav" id="mobile-nav" aria-hidden="true">
+      <nav class="mobile-nav-links" aria-label="行動版導覽選單">
+        <a href="#statement" class="mobile-nav-link">
+          <span class="mobile-nav-num">01</span>
+          <span>Statement</span>
+          <span class="mobile-nav-zh">策展前言</span>
+        </a>
+        <a href="#series" class="mobile-nav-link">
+          <span class="mobile-nav-num">02</span>
+          <span>Series</span>
+          <span class="mobile-nav-zh">攝影展間</span>
+        </a>
+        <a href="#notes" class="mobile-nav-link">
+          <span class="mobile-nav-num">03</span>
+          <span>Notes</span>
+          <span class="mobile-nav-zh">影像筆記</span>
+        </a>
+        <a href="#contact" class="mobile-nav-link">
+          <span class="mobile-nav-num">04</span>
+          <span>Contact</span>
+          <span class="mobile-nav-zh">聯絡與頁尾</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- 2. 主視覺（Hero） -->
+    <section id="hero" class="hero" aria-label="主視覺">
+      <div class="hero-media" id="hero-media" aria-hidden="true">
+        <img
+          src="images/hero-cover.jpg"
+          alt="暗夜光束延伸至遠方的黑白城市長曝攝影"
+          class="hero-image"
+          id="hero-image"
+          fetchpriority="high"
+        >
+        <div class="hero-scrim"></div>
+      </div>
+
+      <!-- 跟隨游標的暗房聚光燈 -->
+      <div class="hero-spotlight" id="hero-spotlight" aria-hidden="true"></div>
+
+      <div class="hero-content" id="hero-content">
+        <p class="hero-kicker reveal">URBAN DOCUMENTARY &nbsp;·&nbsp; ONLINE EXHIBITION</p>
+        <h1 class="hero-title reveal">THE WORLD<br>IN MY EYES</h1>
+        <p class="hero-subtitle reveal">把尋常街景，停留在光影與情緒之間</p>
+      </div>
+
+      <!-- 左下：手動對焦控制條 (Manual Focus Control) -->
+      <div class="hero-meta">
+        <span class="hero-index" id="hero-plate-count">PLATE 01 — 49</span>
+
+        <div class="focus-control" role="group" aria-label="主視覺手動對焦控制">
+          <div class="focus-top">
+            <span class="focus-label">FOCUS</span>
+            <span class="focus-readout" id="focus-readout">∞ SHARP</span>
+            <button type="button" class="focus-af-btn" id="focus-af-btn" title="自動拉回清晰對焦">AF</button>
+          </div>
+          <div class="focus-track-wrap">
+            <span class="focus-tick-label" aria-hidden="true">0.4m</span>
+            <input
+              type="range"
+              id="hero-focus-range"
+              class="focus-slider"
+              min="0"
+              max="100"
+              value="100"
+              aria-label="調整主視覺對焦清晰度"
+            >
+            <span class="focus-tick-label" aria-hidden="true">∞</span>
+          </div>
+        </div>
+      </div>
+
+      <a href="#statement" class="scroll-cue" aria-label="向下捲動閱讀策展前言">
+        <span class="scroll-cue-text">SCROLL</span>
+        <span class="scroll-cue-line" aria-hidden="true"></span>
+      </a>
+    </section>
+
+    <!-- 3. 策展前言（Statement） -->
+    <section id="statement" class="section statement">
+      <div class="container">
+        <div class="statement-grid">
+          <div class="statement-copy reveal">
+            <p class="eyebrow">01 &nbsp;/&nbsp; STATEMENT</p>
+            <h2 class="section-heading">策展前言</h2>
+            <p class="statement-lead">
+              我總是習慣在光線最不喧嘩的時候舉起相機——雨後被拉長的路燈倒影、路口短暫交錯的背影，或是老房子午後緩慢挪移<span class="no-break">的窗影。</span>
+            </p>
+            <p class="statement-body">
+              城市每天都在替我們翻頁，很多情緒卻藏在那些來不及被命名的一瞬。《THE WORLD IN MY EYES》並不是為了紀錄地標或宏大事件，而是想把我走過、停頓過、也曾經微微心動的日常切片重新排列在暗房裡。當多餘的色彩退後，光影本身便會替當時的空氣說話。
+            </p>
+            <p class="statement-sign">
+              <span class="sign-line" aria-hidden="true"></span>
+              <span class="sign-label">CURATOR'S NOTE &nbsp;·&nbsp; 2026</span>
+            </p>
+          </div>
+
+          <figure class="statement-portrait reveal">
+            <div class="portrait-frame develop-media">
+              <img
+                src="images/about-portrait.jpg"
+                alt="夜晚窗邊的創作者肖像紀錄"
+                loading="lazy"
+                decoding="async"
+              >
+            </div>
+            <figcaption class="plate-caption">
+              <span class="plate-code">FIG. 00</span>
+              <span class="plate-title">創作者側拍・窗邊夜色</span>
+              <span class="plate-cat">PORTRAIT</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <!-- 三個觀察視角 -->
+        <div class="perspectives reveal" aria-label="三個觀察視角">
+          <button type="button" class="perspective-item" data-jump-filter="night">
+            <div class="perspective-top">
+              <span class="perspective-num">01</span>
+              <span class="perspective-count" data-count-for="night">—</span>
+            </div>
+            <h3 class="perspective-title">夜色光影</h3>
+            <p class="perspective-en">NOCTURNE &amp; LIGHT</p>
+            <p class="perspective-desc">捕捉展場、雨窗與深夜街道裡，在純黑中短暫發光的軌跡與失焦散景。</p>
+          </button>
+
+          <button type="button" class="perspective-item" data-jump-filter="people">
+            <div class="perspective-top">
+              <span class="perspective-num">02</span>
+              <span class="perspective-count" data-count-for="people">—</span>
+            </div>
+            <h3 class="perspective-title">街頭過客</h3>
+            <p class="perspective-en">PASSERSBY</p>
+            <p class="perspective-desc">在斑馬線與市場光束之間，定格陌生人各自奔赴下一段日常的片刻。</p>
+          </button>
+
+          <button type="button" class="perspective-item" data-jump-filter="space">
+            <div class="perspective-top">
+              <span class="perspective-num">03</span>
+              <span class="perspective-count" data-count-for="space">—</span>
+            </div>
+            <h3 class="perspective-title">空間日常</h3>
+            <p class="perspective-en">EVERYDAY SPACES</p>
+            <p class="perspective-desc">凝視老宅紅磚、長椅幾何與建築立面，讓無人處仍保有生活的餘溫。</p>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 電影級無限流動 35mm 底片帶 (Infinite Filmstrip Marquee) -->
+    <section class="filmstrip-section" aria-label="精選 35mm 膠片帶">
+      <div class="filmstrip-edge-bar filmstrip-edge-top" aria-hidden="true">
+        <span class="filmstrip-edge-copy">THE WORLD IN MY EYES &nbsp;·&nbsp; SLOW SHUTTER &nbsp;·&nbsp; URBAN DOCUMENTARY &nbsp;·&nbsp; 2026</span>
+        <span class="filmstrip-edge-copy">KODAK TRI-X FEEL &nbsp;·&nbsp; 35MM ARCHIVE &nbsp;·&nbsp; TAIWAN</span>
+      </div>
+      <div class="filmstrip-viewport" id="filmstrip-viewport">
+        <div class="filmstrip-track" id="filmstrip-track">
+          <!-- Populated dynamically from real images/ entries by script.js -->
+        </div>
+      </div>
+      <div class="filmstrip-edge-bar filmstrip-edge-bottom" aria-hidden="true">
+        <span class="filmstrip-edge-copy">SAFETY FILM &nbsp;·&nbsp; 49 FRAMES &nbsp;·&nbsp; NOCTURNE / PASSERSBY / SPACES</span>
+        <span class="filmstrip-edge-copy">拖曳左右滑動 · 點擊放大</span>
+      </div>
+    </section>
+
+    <!-- 4. 攝影展間（Series） -->
+    <section id="series" class="section series has-watermark">
+      <div class="bg-watermark" data-watermark-dir="-1" aria-hidden="true">NOCTURNE · ARCHIVE</div>
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <p class="eyebrow">02 &nbsp;/&nbsp; SERIES</p>
+            <h2 class="section-heading">攝影展間</h2>
+          </div>
+
+          <div class="series-header-tools">
+            <p class="series-summary" id="series-summary" aria-live="polite">
+              顯示 <strong id="visible-count">49</strong> 件作品
+            </p>
+
+            <!-- 藝廊牆 ⇄ 35mm 底片接觸表切換 -->
+            <div class="view-switch" role="group" aria-label="展間檢視模式切換">
+              <button
+                type="button"
+                class="view-btn is-active"
+                data-view="gallery"
+                aria-pressed="true"
+              >
+                <span class="view-icon" aria-hidden="true">▦</span>
+                <span>藝廊牆</span>
+              </button>
+              <button
+                type="button"
+                class="view-btn"
+                data-view="contact"
+                aria-pressed="false"
+              >
+                <span class="view-icon" aria-hidden="true">🎞</span>
+                <span>35mm 接觸表</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-bar reveal" role="tablist" aria-label="攝影分類篩選">
+          <button type="button" class="filter-btn is-active" role="tab" aria-selected="true" data-filter="all">
+            <span>全部</span>
+            <sup class="filter-count" data-filter-count="all">49</sup>
+          </button>
+          <button type="button" class="filter-btn" role="tab" aria-selected="false" data-filter="night">
+            <span>夜色光影</span>
+            <sup class="filter-count" data-filter-count="night">17</sup>
+          </button>
+          <button type="button" class="filter-btn" role="tab" aria-selected="false" data-filter="people">
+            <span>街頭過客</span>
+            <sup class="filter-count" data-filter-count="people">7</sup>
+          </button>
+          <button type="button" class="filter-btn" role="tab" aria-selected="false" data-filter="space">
+            <span>空間日常</span>
+            <sup class="filter-count" data-filter-count="space">25</sup>
+          </button>
+          <span class="filter-tip">點擊照片右上角 <strong>+</strong> 可收入底片匣</span>
+        </div>
+
+        <div class="gallery-grid" id="gallery-grid" aria-live="polite">
+          <!-- Works dynamically rendered from verified images/ entries in script.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 影像筆記（Field Notes） -->
+    <section id="notes" class="section notes has-watermark">
+      <div class="bg-watermark" data-watermark-dir="1" aria-hidden="true">FIELD NOTES</div>
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <p class="eyebrow">03 &nbsp;/&nbsp; FIELD NOTES</p>
+            <h2 class="section-heading">影像筆記</h2>
+          </div>
+          <p class="section-aside">點擊任一篇卡片，展開側邊閱讀抽屜與對應底片</p>
+        </div>
+
+        <div class="notes-grid" id="notes-grid">
+          <!-- 4 Field Notes cards rendered by script.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. 精簡聯絡區與頁尾（Contact & Footer） -->
+    <section id="contact" class="section contact-section">
+      <div class="container">
+        <div class="contact-banner reveal">
+          <div class="contact-banner-copy">
+            <p class="eyebrow">04 &nbsp;/&nbsp; CONTACT</p>
+            <p class="contact-cta-text">如果某道光或哪一個街角曾讓你停下腳步，歡迎留一張明信片。</p>
+          </div>
+          <button
+            type="button"
+            class="postcard-toggle-btn"
+            id="postcard-toggle"
+            aria-expanded="false"
+            aria-controls="postcard-panel"
+          >
+            <span class="btn-label">留一張明信片</span>
+            <span class="btn-icon" aria-hidden="true">↗</span>
+          </button>
+        </div>
+
+        <div class="postcard-panel" id="postcard-panel" aria-hidden="true">
+          <div class="postcard-shell">
+            <div class="postcard-head">
+              <div>
+                <p class="postcard-kicker">POSTCARD &nbsp;·&nbsp; DIRECT MAIL</p>
+                <h3 class="postcard-title">寄給展間的一句短訊</h3>
+              </div>
+              <div class="postcard-stamp" aria-hidden="true">
+                <span>TW</span>
+                <span>2026</span>
+              </div>
+            </div>
+
+            <form class="postcard-form" id="postcard-form" action="https://formsubmit.co/b0965316813@gmail.com" method="POST" novalidate>
+              <!-- 防垃圾信蜜罐欄位（對人類隱藏） -->
+              <input type="text" name="_honey" id="sender-honey" tabindex="-1" autocomplete="off" hidden aria-hidden="true">
+              <div class="postcard-fields">
+                <div class="postcard-col-left">
+                  <div class="form-group">
+                    <label for="sender-name">姓名 <span class="req">*</span></label>
+                    <input
+                      type="text"
+                      id="sender-name"
+                      name="name"
+                      placeholder="怎麼稱呼你"
+                      autocomplete="name"
+                      required
+                    >
+                    <p class="field-error" id="error-name" role="alert"></p>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="sender-email">Email <span class="req">*</span></label>
+                    <input
+                      type="email"
+                      id="sender-email"
+                      name="email"
+                      placeholder="name@example.com"
+                      autocomplete="email"
+                      required
+                    >
+                    <p class="field-error" id="error-email" role="alert"></p>
+                  </div>
+                </div>
+
+                <div class="postcard-col-right">
+                  <div class="form-group form-group-full">
+                    <label for="sender-message">訊息 <span class="req">*</span></label>
+                    <textarea
+                      id="sender-message"
+                      name="message"
+                      rows="4"
+                      placeholder="想分享哪一張照片帶來的感覺，或任何交流建議⋯"
+                      required
+                    ></textarea>
+                    <p class="field-error" id="error-message" role="alert"></p>
+                  </div>
+                </div>
+              </div>
+
+              <p class="postcard-status" id="postcard-status" role="alert" hidden></p>
+
+              <div class="postcard-actions">
+                <p class="demo-disclaimer">送出後將直接寄至創作者信箱，收到會盡快回覆。</p>
+                <div class="postcard-btn-group">
+                  <button type="button" class="btn-ghost" id="postcard-cancel">收合</button>
+                  <button type="submit" class="btn-solid" id="postcard-submit">蓋章寄出</button>
+                </div>
+              </div>
+            </form>
+
+            <div class="postcard-receipt" id="postcard-receipt" hidden aria-live="polite">
+              <p class="receipt-kicker">POSTCARD SENT</p>
+              <h4 class="receipt-title">明信片已成功寄出，謝謝你的留言！</h4>
+              <p class="receipt-text" id="receipt-text"></p>
+              <p class="receipt-note">已透過 FormSubmit 轉寄至創作者信箱，收到後會盡快回覆。</p>
+              <button type="button" class="btn-ghost" id="postcard-reset">再寫一張</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <p class="footer-brand">THE WORLD IN MY EYES</p>
+          <p class="footer-meta">© 2026 THE WORLD IN MY EYES. All Rights Reserved.</p>
+        </div>
+
+        <div class="footer-col">
+          <p class="footer-label">CREDITS &amp; SOURCES</p>
+          <p class="footer-meta">圖片來源：創作者自行拍攝（2025–2026 實景紀錄）</p>
+          <p class="footer-meta">字體來源：Google Fonts（Cormorant Garamond、Inter、Noto Sans TC）</p>
+          <p class="footer-meta">表單轉寄：FormSubmit</p>
+        </div>
+
+        <div class="footer-col">
+          <p class="footer-label">AI DISCLOSURE</p>
+          <p class="footer-meta">使用 Antigravity IDE 與 Codex 協助程式生成、除錯、排版優化及檔案最佳化與部署準備，搭配 Gemini 協助企劃、文案整理與迭代檢視。</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 我的口袋底片（底部浮動半透明底片匣） -->
+  <button
+    type="button"
+    class="pocket-tray"
+    id="pocket-tray"
+    aria-label="展開我的口袋底片收藏"
+    aria-hidden="true"
+  >
+    <span class="pocket-sprockets" aria-hidden="true"></span>
+    <span class="pocket-tray-inner">
+      <span class="pocket-label">POCKET FILM ROLL</span>
+      <span class="pocket-count" id="pocket-count">0 張</span>
+      <span class="pocket-thumbs" id="pocket-thumbs" aria-hidden="true"></span>
+      <span class="pocket-open-hint">檢視小展 ↗</span>
+    </span>
+  </button>
+
+  <!-- 專屬你的城市小展 Modal -->
+  <div class="pocket-modal" id="pocket-modal" role="dialog" aria-modal="true" aria-labelledby="pocket-modal-title" hidden>
+    <div class="pocket-modal-backdrop" id="pocket-modal-backdrop"></div>
+    <div class="pocket-modal-shell">
+      <div class="pocket-modal-header">
+        <div>
+          <p class="drawer-kicker">POCKET FILM ROLL &nbsp;·&nbsp; CURATED SELECTION</p>
+          <h3 class="pocket-modal-title" id="pocket-modal-title">專屬你的城市小展</h3>
+          <p class="pocket-modal-sub" id="pocket-modal-sub">已收藏 0 張作品</p>
+        </div>
+        <div class="pocket-modal-actions">
+          <button type="button" class="btn-ghost" id="pocket-clear-btn">清空收藏</button>
+          <button type="button" class="icon-close" id="pocket-modal-close" aria-label="關閉我的口袋底片彈窗">×</button>
+        </div>
+      </div>
+
+      <div class="pocket-modal-body" id="pocket-modal-body">
+        <!-- Populated dynamically by script.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 側邊筆記閱讀抽屜 -->
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside
+    class="note-drawer"
+    id="note-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="drawer-title"
+    aria-hidden="true"
+  >
+    <div class="drawer-header">
+      <div>
+        <p class="drawer-kicker" id="drawer-kicker">NOTE 01</p>
+        <h3 class="drawer-title" id="drawer-title">筆記標題</h3>
+      </div>
+      <button type="button" class="icon-close" id="drawer-close" aria-label="關閉筆記閱讀抽屜">×</button>
+    </div>
+
+    <div class="drawer-body" id="drawer-body">
+      <!-- Populated dynamically by script.js -->
+    </div>
+  </aside>
+
+  <!-- 全螢幕燈箱 -->
+  <div
+    class="lightbox"
+    id="lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-label="作品全螢幕檢視"
+    aria-hidden="true"
+    hidden
+  >
+    <div class="lightbox-top">
+      <div class="lightbox-counter" id="lightbox-counter">1 / 49</div>
+      <div class="lightbox-context" id="lightbox-context">SERIES</div>
+      <button type="button" class="icon-close" id="lightbox-close" aria-label="關閉全螢幕燈箱">×</button>
+    </div>
+
+    <div class="lightbox-stage" id="lightbox-stage">
+      <button type="button" class="lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="上一張作品">
+        <span aria-hidden="true">←</span>
+      </button>
+
+      <figure class="lightbox-figure">
+        <img id="lightbox-img" src="" alt="">
+        <figcaption class="lightbox-caption">
+          <span class="lightbox-code" id="lightbox-code">N-01</span>
+          <span class="lightbox-title" id="lightbox-title">作品標題</span>
+          <span class="lightbox-note" id="lightbox-note" hidden></span>
+          <span class="lightbox-cat" id="lightbox-cat">夜色光影</span>
+        </figcaption>
+      </figure>
+
+      <button type="button" class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="下一張作品">
+        <span aria-hidden="true">→</span>
+      </button>
+    </div>
+
+    <p class="lightbox-hint">使用 ← / → 鍵或左右滑動切換作品 · ESC 關閉</p>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
