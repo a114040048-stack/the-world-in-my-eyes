@@ -1,7 +1,6 @@
 /* ==========================================================================
    THE WORLD IN MY EYES — Pure Vanilla JavaScript
-   Iteration 1: All 49 JPG series works (incl. night-09.jpg & night-15.jpg),
-                Index Grid toggle, Ambient Mode, Selection Tray,
+   Iteration 1: 48 JPG series works, Ambient Mode, Selection Tray,
                 Manual Focus, Scroll Progress, Develop Reveal, VF Cursor
    ========================================================================== */
 
@@ -28,11 +27,11 @@
   ];
 
   /*
-   * Full verified set of 49 Series JPG works scanned from images/
+   * Full verified set of 48 Series JPG works scanned from images/
    * (hero-cover.jpg & about-portrait.jpg are used in Hero & Statement).
    */
   const WORKS = [
-    // 夜色光影 (17 JPGs)
+    // 夜色光影 (16 JPGs)
     { id: 'night-01', file: 'images/night-01.jpg', code: 'N-01', title: '青綠散景・雨後微光', category: 'night' },
     { id: 'night-02', file: 'images/night-02.jpg', code: 'N-02', title: '夜色序列 II', category: 'night' },
     { id: 'night-03', file: 'images/night-03.jpg', code: 'N-03', title: '軌道與紅線', caption: '慢門旋拍燈條 · 扇形白光與左上細紅軌跡', category: 'night', contain: true },
@@ -42,7 +41,6 @@
     { id: 'night-07', file: 'images/night-07.jpg', code: 'N-07', title: '夜色序列 VII', category: 'night' },
     { id: 'night-08', file: 'images/night-08.jpg', code: 'N-08', title: '夜色序列 VIII', category: 'night' },
     { id: 'night-09', file: 'images/night-09.jpg', code: 'N-09', title: '舞台燈陣・暗處對稱', category: 'night' },
-    { id: 'night-10', file: 'images/night-10.jpg', code: 'N-10', title: '夜色序列 X', category: 'night' },
     { id: 'night-11', file: 'images/night-11.jpg', code: 'N-11', title: '暗空間的點狀星群', category: 'night' },
     { id: 'night-12', file: 'images/night-12.jpg', code: 'N-12', title: '雨窗霓虹・行進光束', category: 'night' },
     { id: 'night-13', file: 'images/night-13.jpg', code: 'N-13', title: '夜色序列 XIII', category: 'night' },
@@ -169,7 +167,6 @@
   /* Lookup & State */
   const workById = new Map(WORKS.map((w) => [w.id, w]));
   let currentFilter = 'all';
-  let currentView = 'wall'; // 'wall' | 'index'
   let savedIds = loadPocketIds();
   let lightboxItems = WORKS.slice();
   let lightboxIndex = 0;
@@ -216,7 +213,6 @@
   const galleryGrid = document.getElementById('gallery-grid');
   const visibleCountEl = document.getElementById('visible-count');
   const filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
-  const viewBtns = Array.from(document.querySelectorAll('.view-btn'));
   const notesGrid = document.getElementById('notes-grid');
   const heroPlateCount = document.getElementById('hero-plate-count');
 
@@ -541,18 +537,8 @@
   }
 
   /* ========================================================================
-     Render Gallery (Gallery Wall &  Index Grid)
+     Render Gallery Wall
      ======================================================================== */
-  function setViewMode(mode) {
-    currentView = mode;
-    galleryGrid.classList.toggle('is-index-grid', mode === 'index');
-    viewBtns.forEach((btn) => {
-      const isMatch = btn.getAttribute('data-view') === mode;
-      btn.classList.toggle('is-active', isMatch);
-      btn.setAttribute('aria-pressed', String(isMatch));
-    });
-  }
-
   function renderGallery(filter) {
     currentFilter = filter;
     const filtered = filter === 'all' ? WORKS : WORKS.filter((w) => w.category === filter);
@@ -563,7 +549,6 @@
     const fragment = document.createDocumentFragment();
 
     filtered.forEach((work, idx) => {
-      const frameNum = `${pad2(idx + 1)}A`;
       const isSaved = savedIds.includes(work.id);
 
       const figure = document.createElement('figure');
@@ -612,7 +597,7 @@
       caption.className = 'plate-caption';
       const descHtml = work.caption ? `<span class="plate-desc">${work.caption}</span>` : '';
       caption.innerHTML = `
-        <span class="plate-code">${currentView === 'index' ? frameNum : work.code}</span>
+        <span class="plate-code">${work.code}</span>
         <span class="plate-title">${work.title}</span>
         <span class="plate-cat">${CATEGORY_LABELS[work.category]}</span>
         ${descHtml}
@@ -644,17 +629,6 @@
       const isMatch = btn.getAttribute('data-filter') === filter;
       btn.classList.toggle('is-active', isMatch);
       btn.setAttribute('aria-selected', String(isMatch));
-    });
-  }
-
-  /* Update caption codes when switching Gallery Wall <-> Index Grid without destroying scroll */
-  function syncIndexCodes() {
-    const cards = Array.from(galleryGrid.querySelectorAll('.gallery-card'));
-    const filtered = currentFilter === 'all' ? WORKS : WORKS.filter((w) => w.category === currentFilter);
-    cards.forEach((card, idx) => {
-      const codeEl = card.querySelector('.plate-code');
-      if (!codeEl || !filtered[idx]) return;
-      codeEl.textContent = currentView === 'index' ? `${pad2(idx + 1)}A` : filtered[idx].code;
     });
   }
 
@@ -966,7 +940,7 @@
       }, 740);
     };
 
-    // Rapid counter 001 -> 049
+    // Rapid counter 001 -> current work count
     const start = performance.now();
     const duration = 680;
     const step = (now) => {
@@ -1554,16 +1528,6 @@
         const nextFilter = btn.getAttribute('data-filter');
         if (nextFilter !== currentFilter) {
           renderGallery(nextFilter);
-        }
-      });
-    });
-
-    viewBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const mode = btn.getAttribute('data-view');
-        if (mode !== currentView) {
-          setViewMode(mode);
-          syncIndexCodes();
         }
       });
     });
