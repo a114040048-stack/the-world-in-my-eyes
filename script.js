@@ -16,7 +16,7 @@
   };
 
   const STORAGE_KEYS = {
-    ambient: 'twime_ambient_mode',
+    ambient: 'twime_ambient_temperature_v2',
     pocket: 'twime_pocket_film_roll',
     trail: 'twime_trail_enabled',
   };
@@ -570,15 +570,6 @@
       figure.className = `gallery-card develop-media${work.contain ? ' is-contain-plate' : ''}`;
       figure.dataset.category = work.category;
 
-      // Top  index metadata (visible only in Index Grid mode)
-      const topEdge = document.createElement('div');
-      topEdge.className = 'gallery-index-edge-edge';
-      topEdge.setAttribute('aria-hidden', 'true');
-      topEdge.innerHTML = `
-        <span class="plate-code">TWIME · DIGITAL</span>
-        <span class="plate-code">${work.code}</span>
-      `;
-
       // Collect circle button (+ / ✓)
       const collectBtn = document.createElement('button');
       collectBtn.type = 'button';
@@ -627,22 +618,11 @@
         ${descHtml}
       `;
 
-      // Bottom  index metadata with 01A / 02A frame number
-      const bottomEdge = document.createElement('div');
-      bottomEdge.className = 'gallery-index-edge-edge';
-      bottomEdge.setAttribute('aria-hidden', 'true');
-      bottomEdge.innerHTML = `
-        <span class="plate-code">${frameNum}</span>
-        <span class="plate-code">▶ ${frameNum}</span>
-      `;
-
       btn.appendChild(frame);
       btn.appendChild(caption);
 
-      figure.appendChild(topEdge);
       figure.appendChild(collectBtn);
       figure.appendChild(btn);
-      figure.appendChild(bottomEdge);
 
       fragment.appendChild(figure);
     });
@@ -1030,7 +1010,7 @@
       // Preload marquee frames eagerly to avoid blank flashes while gliding
       btn.innerHTML = `
         <img src="${w.file}" alt="${w.title}" loading="eager" decoding="async" draggable="false">
-        <span class="gallery-reel-item-code">${w.code}</span>
+        <span class="gallery-reel-item-code">№ ${pad2(realIdx + 1)}</span>
       `;
       btn.addEventListener('click', (e) => {
         if (dragMoved) {
@@ -1250,15 +1230,22 @@
       ctx.fillRect(0, 0, width, height);
 
       if (enabled && points.length > 2) {
-        const isSafe = document.documentElement.classList.contains('ambient-red');
+        const isRed = document.documentElement.classList.contains('ambient-red');
+        const isWarm = document.documentElement.classList.contains('ambient-warm');
         ctx.globalCompositeOperation = 'screen';
 
-        const strands = isSafe
+        const strands = isRed
           ? [
               { offset: 0, color: 'rgba(201, 91, 74, 0.48)', width: 1.8 },
               { offset: 4.5, color: 'rgba(235, 130, 112, 0.24)', width: 0.9 },
               { offset: -3.5, color: 'rgba(165, 52, 42, 0.26)', width: 0.7 },
             ]
+          : isWarm
+            ? [
+                { offset: 0, color: 'rgba(242, 199, 126, 0.42)', width: 1.5 },
+                { offset: 4.5, color: 'rgba(217, 185, 130, 0.22)', width: 0.8 },
+                { offset: -3.5, color: 'rgba(255, 226, 176, 0.16)', width: 0.6 },
+              ]
           : [
               { offset: 0, color: 'rgba(245, 245, 242, 0.36)', width: 1.4 },
               { offset: 4.5, color: 'rgba(216, 212, 204, 0.20)', width: 0.8 },
